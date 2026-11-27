@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Profile & Mentee Certification Dashboard</title>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue-light: #eff6ff;
+      --green-bg: #f0fdf4;
+      --green-text: #15803d;
+      --amber-bg: #fffbeb;
+      --amber-row: #fef3c7;
+      --amber-text: #b45309;
+      --slate-bg: #f8fafc;
+      --slate-border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Faculty Profile Header */
+    .profile-header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 32px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .profile-info h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .profile-info .designation {
+      font-size: 1.05rem;
+      color: #dbeafe;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .profile-info .institution {
+      font-size: 0.92rem;
+      color: #93c5fd;
+    }
+
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .dashboard-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-align: right;
+    }
+
+    .dashboard-badge .badge-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #bfdbfe;
+      font-weight: 700;
+    }
+
+    .dashboard-badge .badge-sub {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .content {
+      padding: 28px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      border-radius: 10px;
+      padding: 18px 16px;
+      text-align: center;
+      border: 1px solid var(--slate-border);
+      border-top: 4px solid var(--navy);
+      transition: transform 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card.blue { background: var(--blue-light); border-top-color: var(--navy); }
+    .kpi-card.green { background: var(--green-bg); border-top-color: var(--green-text); }
+    .kpi-card.amber { background: var(--amber-bg); border-top-color: var(--amber-text); }
+    .kpi-card.slate { background: var(--slate-bg); border-top-color: #334155; }
+
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-card.blue .kpi-value { color: var(--navy); }
+    .kpi-card.green .kpi-value { color: var(--green-text); }
+    .kpi-card.amber .kpi-value { color: var(--amber-text); }
+    .kpi-card.slate .kpi-value { color: #334155; }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 3px;
+    }
+
+    /* Filter Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .controls input, .controls select {
+      padding: 8px 12px;
+      border: 1px solid var(--slate-border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .controls input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Leaderboard Table */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--slate-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background-color: var(--navy);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      white-space: nowrap;
+    }
+
+    thead th.center, tbody td.center {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--slate-bg);
+    }
+
+    tbody tr.top-rank {
+      background-color: var(--amber-row);
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      vertical-align: middle;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .top-rank .rank-badge {
+      background: #fde68a;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    .roll-no {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .student-name {
+      font-weight: 600;
+    }
+
+    .cert-count {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .top-rank .cert-count {
+      color: var(--amber-text);
+    }
+
+    .course-list {
+      list-style: none;
+    }
+
+    .course-list li {
+      margin-bottom: 4px;
+    }
+
+    .course-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .course-title {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .course-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 18px 24px;
+      background: var(--slate-bg);
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    @media (max-width: 640px) {
+      .dashboard-badge {
+        text-align: left;
+        width: 100%;
+      }
+      .profile-info h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Faculty Profile Banner (Edit your details below) -->
+    <header class="profile-header">
+      <div class="profile-info">
+        <h1>Dr. / Prof. [Sandiri Srinivas]</h1>
+        <div class="designation">Associate Professor / Assistant Professor &bull; Department of Electronics &amp; Communication Engineering</div>
+        <div class="institution">[Vardhaman College of Engineering], Hyderabad</div>
+        <div class="profile-tags">
+          <span class="tag">Faculty Mentor</span>
+          <span class="tag">Wireless &amp; Mobile Communications</span>
+          <span class="tag">Digital Logic &amp; Embedded Systems</span>
+          <span class="tag">Email: your.email@college.edu.in</span>
+        </div>
+      </div>
+      <div class="dashboard-badge">
+        <div class="badge-title">Mentee Upskilling Spotlight</div>
+        <div class="badge-sub">Academic Year 2026–2027</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Section 1: Cohort Performance Summary -->
+      <h2 class="section-title">1. Cohort Performance Summary</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-value">9</div>
+          <div class="kpi-label">CERTIFIED MENTEES</div>
+          <div class="kpi-sub">Active Upskillers</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-value">11</div>
+          <div class="kpi-label">TOTAL CERTIFICATIONS</div>
+          <div class="kpi-sub">7 NPTEL &nbsp;|&nbsp; 4 MOOCs</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-value">4</div>
+          <div class="kpi-label">NPTEL ELITE HONORS</div>
+          <div class="kpi-sub">Score &ge; 60% Distinction</div>
+        </div>
+        <div class="kpi-card slate">
+          <div class="kpi-value">21</div>
+          <div class="kpi-label">NPTEL CREDITS</div>
+          <div class="kpi-sub">Recommended Academic Credits</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Mentee Certification Leaderboard -->
+      <div class="section-title">
+        <span>2. Mentee Certification Leaderboard</span>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search by Roll Number, Student Name, or Course..." onkeyup="filterTable()" />
+        <select id="platformFilter" onchange="filterTable()">
+          <option value="ALL">All Platforms (11 Certs)</option>
+          <option value="NPTEL">NPTEL Only (7 Certs)</option>
+          <option value="Simplilearn">Simplilearn SkillUP (3 Certs)</option>
+          <option value="HP LIFE">HP LIFE Foundation (1 Cert)</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="leaderboardTable">
+          <thead>
+            <tr>
+              <th class="center">Rank</th>
+              <th class="center">Roll Number</th>
+              <th>Student Name</th>
+              <th class="center">Certs</th>
+              <th>Completed Courses &amp; Issuing Platforms</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="top-rank" data-platform="NPTEL">
+              <td class="center"><span class="rank-badge">Rank #1</span></td>
+              <td class="center roll-no">26885A0412</td>
+              <td class="student-name">Salluri Sree Chandran</td>
+              <td class="center cert-count">2</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">1. Python for Data Science</span> <span class="course-meta">(NPTEL – IIT Madras &bull; Elite, 60%, 2 Credits)</span></li>
+                  <li><span class="course-title">2. System Design Through Verilog</span> <span class="course-meta">(NPTEL – IIT Guwahati &bull; 47%, 3 Credits)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr class="top-rank" data-platform="NPTEL">
+              <td class="center"><span class="rank-badge">Rank #1</span></td>
+              <td class="center roll-no">26885A0418</td>
+              <td class="student-name">Gandashree Rahul</td>
+              <td class="center cert-count">2</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">1. Python for Data Science</span> <span class="course-meta">(NPTEL – IIT Madras &bull; Elite, 62%, 2 Credits)</span></li>
+                  <li><span class="course-title">2. System Design Through Verilog</span> <span class="course-meta">(NPTEL – IIT Guwahati &bull; 49%, 3 Credits)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="Simplilearn">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0402</td>
+              <td class="student-name">Peddapelli Ashwitha</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; Introduction to Cloud Computing</span> <span class="course-meta">(Simplilearn SkillUP)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="HP LIFE">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0406</td>
+              <td class="student-name">CH Sriniketh</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; Professional Networking for Career Growth</span> <span class="course-meta">(HP LIFE Foundation)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="Simplilearn">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0408</td>
+              <td class="student-name">Thokala Nithisha</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; Introduction to Generative AI Studio</span> <span class="course-meta">(Simplilearn SkillUP / Google Cloud)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="NPTEL">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0409</td>
+              <td class="student-name">Katakam Revanth</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; Electronic Systems Design: Hands-On Circuits and PCB Design with CAD Software</span> <span class="course-meta">(NPTEL – IIT Madras &bull; Elite, 61%, 4 Credits)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="Simplilearn">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0410</td>
+              <td class="student-name">Palepu Sanjana</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; Introduction to Cyber Security</span> <span class="course-meta">(Simplilearn SkillUP)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="NPTEL">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0416</td>
+              <td class="student-name">Bura Himasree</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; Digital Circuits</span> <span class="course-meta">(NPTEL – IIT Kharagpur &bull; 53%, 4 Credits)</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-platform="NPTEL">
+              <td class="center"><span class="rank-badge">Rank #3</span></td>
+              <td class="center roll-no">26885A0419</td>
+              <td class="student-name">Goshke Vedhik</td>
+              <td class="center cert-count">1</td>
+              <td>
+                <ul class="course-list">
+                  <li><span class="course-title">&bull; System Design Through Verilog</span> <span class="course-meta">(NPTEL – IIT Guwahati &bull; Elite, 63%, 3 Credits)</span></li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="footer">
+      Keep upskilling! Complete NPTEL &amp; MOOC certifications to earn academic credits and climb the Cohort Leaderboard.
+    </footer>
+  </div>
+
+  <script>
+    function filterTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const platform = document.getElementById('platformFilter').value;
+      const rows = document.querySelectorAll('#leaderboardTable tbody tr');
+
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const rowPlatform = row.getAttribute('data-platform');
+        const matchesSearch = text.includes(search);
+        const matchesPlatform = (platform === 'ALL') || (rowPlatform === platform);
+        row.style.display = (matchesSearch && matchesPlatform) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
